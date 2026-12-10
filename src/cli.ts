@@ -7,6 +7,7 @@ import { followup, issueFollowup, verifyFollowup } from "./report/followup.js";
 
 import { saveSiteCheck, siteCheck, verifySiteCheck } from "./report/site-check.js";
 import { summary } from "./report/summary.js";
+import { recheck } from "./report/recheck.js";
 
 function flags(args: string[]) {
   if (args.length % 2 !== 0) {
@@ -60,6 +61,7 @@ async function main(args: string[]) {
         evidence: "--archive ARCHIVE --sources FILE --leg ID --item ID",
         compare: "--before ARCHIVE --after ARCHIVE",
         summary: "--archive ARCHIVE [--pipe ID]",
+        recheck: "--archive ARCHIVE",
         "spot-check": "--archive ARCHIVE --packet FILE --at MINUTE",
         followup: "--archive ARCHIVE --plan FILE",
         dossier: "--archive ARCHIVE --selection FILE",
@@ -90,6 +92,10 @@ async function main(args: string[]) {
     const before = path("before");
     const after = path("after");
     return result(() => compareAudits(before, after));
+  }
+  if (name === "recheck") {
+    const archive = path("archive");
+    return result(() => recheck(archive));
   }
   if (name === "dossier" || name === "issue-dossier" || name === "verify-dossier") {
     const archive = path("archive");

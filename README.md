@@ -10,8 +10,17 @@
 - 来源清单列渠道名及相对路径。只读该清单目录下的相应文件。
 - 观察文件列实际采样编号、管段区间、观察及送达时刻。观察范围须落在实际记录之内。
 - `preview` 读取本期截止，`issue` 保存报告及摘要，`verify` 用原输入复验。报告不会用最新覆盖结论替换历史档。
-- `evidence` 回读采样字节，`compare` 对照两期空间覆盖和所用凭据，`summary` 汇总待复查范围。
+- `evidence` 回读采样字节，`compare` 对照两期空间覆盖和所用凭据，`summary` 汇总待复查范围，`recheck` 回读已签档案并分开仍有效覆盖与真要重查的区间。
 - `dossier` 汇编指定且足证的区域； `followup` 计算可安排的复查范围； `spot-check` 匹配报告与单独的现场核对记载。三类凭据可以分别签出并复验。
+
+## 回执补正
+
+观察包可在 `observations` 之外另带 `amendments` 分块补正，每块引用同一名观察员此前已确认的一张回执（`target` 为其 `id`），只替换 `from`/`to` 限定的那一小段，其余里程仍保留原回执的有效确认。字段：`id`、`target`、`observer`、`leg`、`item`、`from`、`to`、`observed`、`delivered`、`chunk`、`state`。
+
+- 同一目标的多块补正必须互不相交；后到且与已收录块相交者不覆盖旧块，进入 `witnesses.amendments.pending`（`overlap`）。
+- 指向不存在或不属于该观察员的回执、越出原回执或采样区间、授权范围不符、同号语义冲突的补录一律 `pending`，绝不改动覆盖。补录缺少明确证据指向时继续待核。
+- `obscured` 补正撤回该段投票，对应片段标为 `contradictory_evidence`；`confirmed` 补正以新起止点生成带 `amendment`/`chunk` 出处的片段。
+- 补正同样受报告 `cutoff` 约束：晚于截止送达的补正进不了旧档；对已签报告改动观察包会使 `verify` 失败，最新补录无法冒充旧签。
 
 ## 记录格式
 

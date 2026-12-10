@@ -6,7 +6,7 @@ import { scope } from "../contracts/scope.js";
 import { original, read, receive } from "../intake/files.js";
 import { coverage } from "../survey/coverage.js";
 import { legs } from "../survey/legs.js";
-import { checkObservations, observations } from "../survey/observations.js";
+import { checkObservations, submissions } from "../survey/observations.js";
 
 export interface Inputs {
   scope: string;
@@ -26,7 +26,8 @@ export async function report(input: Inputs, cutoff: number) {
   ]);
   const contract = scope(rules);
   const { sessions, rejected } = legs(sources.events, contract, cutoff);
-  const witnesses = checkObservations(observations(checks), sessions, contract, cutoff);
+  const intake = submissions(checks);
+  const witnesses = checkObservations(intake.observations, sessions, contract, cutoff, intake.amendments);
   return { format: "survey-audit/1", edition: contract.edition, cutoff,
     scopeDigest: digest(rules), observationDigest: digest(checks), stamps: sources.stamps,
     sessions, rejected, intake: sources.issues, witnesses, zones: coverage(contract, sessions, witnesses) };
